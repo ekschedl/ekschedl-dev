@@ -401,12 +401,22 @@ function sendAssistantQuestion(
   assistantQuestion.value = ''
   scrollToCurrentQuestion(sequence)
 
+  const matches = findKnowledgeTopics(question)
+  const cvTopic = matches.find(topic => topic.detailsPath === cvPath)
+
+  if (cvTopic) {
+    currentTopics.value = [cvTopic]
+    lastTopic.value = null
+    followUp.value = null
+    return
+  }
+
   // Zuerst in den FAQ der erkannten Sprache suchen. Ohne Sprachhinweis gilt die Website-Sprache.
   const employerAnswer = findEmployerFaqAnswer(question, answerLanguage.value, lastTopic.value?.answerKey)
 
   if (employerAnswer) {
     employerFaqReply.value = employerAnswer
-    const faqTopics = findKnowledgeTopics(question)
+    const faqTopics = matches
     employerFaqLinksToPortfolio.value = portfolioExample || faqTopics.some(isPortfolioTopic)
     if (faqTopics.some(topic => topic.project?.id === 'uno-web')) {
       employerFaqDemoUrl.value = unoWebDemoUrl
@@ -429,9 +439,6 @@ function sendAssistantQuestion(
     employerFaqReply.value = replyText('assistant.incompleteQuestionAnswer')
     return
   }
-
-  // Ohne FAQ-Treffer passende Themen über Wörter und Muster in questionMatching.ts suchen.
-  const matches = findKnowledgeTopics(question)
 
   const refersToProject = projectReference.test(question)
 
@@ -720,6 +727,7 @@ function sendAssistantQuestion(
                         v-if="answer.detailsPath"
                         class="assistant-details"
                         :href="answer.detailsPath"
+                        :download="answer.detailsPath === cvPath ? '' : undefined"
                         :target="
                           answer.detailsNewTab
                             ? '_blank'
