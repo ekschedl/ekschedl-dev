@@ -294,7 +294,14 @@ function scrollToTop() {
 }
 
 :global(:root[data-theme='dark']) .education-milestone {
-  --education-python-color: #78433c;
+  --education-copy-background:
+    linear-gradient(90deg, transparent 20%, var(--education-news-color) 85%, transparent) top / 100% 1px no-repeat,
+    radial-gradient(ellipse at 88% -12%, color-mix(in srgb, var(--education-news-color) 44%, transparent), transparent 65%),
+    linear-gradient(145deg, var(--blue), var(--paper) 85%);
+  --education-next-background:
+    linear-gradient(90deg, transparent 20%, var(--accent) 85%, transparent) top / 100% 1px no-repeat,
+    radial-gradient(ellipse at 88% -12%, color-mix(in srgb, var(--accent) 39%, transparent), transparent 65%),
+    linear-gradient(145deg, var(--mist), var(--paper) 85%);
 }
 
 .education-milestone-copy,
@@ -311,7 +318,7 @@ function scrollToTop() {
 }
 
 .education-milestone-copy {
-  background: linear-gradient(115deg, var(--blue), var(--slate));
+  background: var(--education-copy-background, linear-gradient(115deg, var(--blue), var(--slate)));
 }
 
 .education-milestone-heading {
@@ -382,7 +389,7 @@ function scrollToTop() {
 }
 
 .education-milestone-next {
-  background: linear-gradient(115deg, var(--education-python-color), var(--lilac));
+  background: var(--education-next-background, linear-gradient(115deg, var(--education-python-color), var(--lilac)));
 }
 
 @media (max-width: 800px) {
