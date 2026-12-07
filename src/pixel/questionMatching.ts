@@ -142,10 +142,14 @@ const personalTopics = {
     'говорит по-немецки'
   ],
 
+  strength: [
+    'stärke', 'stärken', 'starke seiten', 'strength', 'strengths',
+    'сильная сторон*', 'сильные сторон*', 'сильные качеств*'
+  ],
   personality: [
-    'charakter', 'persönlichkeit', 'arbeitsweise', 'wie arbeitet', 'stärken', 'starke seiten',
-    'personality', 'work style', 'working style', 'how does she work', 'strengths',
-    'характер*', 'как она работает', 'как работает', 'сильные сторон*', 'сильные качеств*'
+    'charakter', 'persönlichkeit', 'arbeitsweise', 'wie arbeitet',
+    'personality', 'work style', 'working style', 'how does she work',
+    'характер*', 'как она работает', 'как работает'
   ],
   teamwork: [
     'teamarbeit', 'teamwork', 'im team', 'zusammenarbeit', 'teamfähig*', 'kolleg*',

@@ -114,8 +114,12 @@ const messages = {
                 answer: "Ekaterina enjoys working in a team. She likes to keep colleagues up to date, share what she learns and lend a hand. Mutual support matters to her.",
             },
             growth: {
-                title: "What Ekaterina is working on",
-                answer: "Ekaterina sometimes sets the bar too high for herself. She keeps working on a task until she is satisfied with the quality. That shows in the care she puts into her work. Her goal is to pair that standard with realistic milestones.",
+                title: "What Ekaterina sees as a weakness",
+                answer: "Ekaterina sometimes expects too much of herself in a short time. She wants to set smaller milestones and give herself more time to get up to speed on demanding tasks.",
+            },
+            strength: {
+                title: "Ekaterina’s strength",
+                answer: "Ekaterina’s strength is perseverance. When she sets herself a goal, she sticks with it. If she hits an obstacle, she looks for another way and keeps going step by step until she reaches her goal.",
             },
             hours: {
                 title: "Preferred working hours",
@@ -601,7 +605,7 @@ export const employerFaq = [
   { id: 11, question: "How would you describe Ekaterina?",
     answer: messages.assistant.personalReplies.personality.answer },
   { id: 12, question: "What are her strengths?",
-    answer: "Her documented strengths include care, willingness to learn and interest in technical relationships. She likes understanding a problem's cause and finding a solution." },
+    answer: messages.assistant.personalReplies.strength.answer },
   { id: 13, question: "How important is teamwork to Ekaterina?",
     answer: messages.assistant.personalReplies.teamwork.answer },
   { id: 14, question: "Does she prefer working alone or in a team?",

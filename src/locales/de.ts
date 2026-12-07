@@ -123,8 +123,12 @@ export default {
                 answer: "Ekaterina arbeitet gerne mit anderen zusammen. Sie tauscht Ideen aus, hilft bei Problemen und freut sich, wenn man gemeinsam Lösungen findet. Ein freundliches und unterstützendes Team ist ihr wichtig.",
             },
             growth: {
-                title: "Woran Ekaterina arbeitet",
-                answer: "Ekaterina setzt die Messlatte für sich manchmal zu hoch. Sie bleibt an einer Aufgabe dran, bis die Qualität stimmt. Das zeigt sich in ihrer sorgfältigen Arbeit. Ihr Ziel ist es, diesen Anspruch mit realistischen Etappenzielen zu verbinden.",
+                title: "Was Ekaterina als Schwäche sieht",
+                answer: "Ekaterina erwartet manchmal zu viel von sich in kurzer Zeit. Sie möchte sich deshalb kleinere Etappenziele setzen und sich für anspruchsvolle Aufgaben mehr Zeit zum Einarbeiten geben.",
+            },
+            strength: {
+                title: "Ekaterinas Stärke",
+                answer: "Ekaterinas Stärke ist ihre Ausdauer. Wenn sie sich ein Ziel setzt, bleibt sie dran. Stößt sie auf ein Hindernis, sucht sie einen anderen Weg und arbeitet Schritt für Schritt weiter, bis sie ihr Ziel erreicht.",
             },
             hours: {
                 title: "Gewünschte Wochenstunden",
@@ -641,7 +645,7 @@ export const employerFaq = [
   {
     "id": 12,
     "question": "Welche Stärken hat sie?",
-    "answer": "Zu ihren dokumentierten Stärken gehören Sorgfalt, Lernbereitschaft und Interesse an technischen Zusammenhängen. Sie beschäftigt sich gerne mit Problemen, bei denen sie die Ursache verstehen und eine Lösung erarbeiten kann."
+    "answer": "Ekaterinas Stärke ist ihre Ausdauer. Wenn sie sich ein Ziel setzt, bleibt sie dran. Stößt sie auf ein Hindernis, sucht sie einen anderen Weg und arbeitet Schritt für Schritt weiter, bis sie ihr Ziel erreicht."
   },
   {
     "id": 13,
