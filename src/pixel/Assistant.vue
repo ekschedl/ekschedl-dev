@@ -447,13 +447,22 @@ function sendAssistantQuestion(
     refersToProject ||
     /(?<!\p{L})(dort|dabei|there|там)(?!\p{L})/iu.test(question)
 
-  // Das vorherige Thema nur übernehmen, wenn kein neues konkretes Thema dagegen spricht.
   const previous = lastTopic.value
+  const canReusePreviousTopic = previous && (!refersToProject || previous.project)
 
+  if (refersBack && !canReusePreviousTopic && matches.every(topic => topic.overview)) {
+    currentTopics.value = []
+    lastTopic.value = null
+    followUp.value = null
+    employerFaqReply.value = replyText('assistant.whichProject')
+    return
+  }
+
+  // Das vorherige Thema nur übernehmen, wenn kein neues konkretes Thema dagegen spricht.
   if (
     refersBack &&
     previous &&
-    (!refersToProject || previous.project) &&
+    canReusePreviousTopic &&
     matches.every(
       topic =>
         topic.overview ||
@@ -511,10 +520,10 @@ function sendAssistantQuestion(
     aiAnswerTopics.has(key) ||
     /^assistant\.(projectReplies|educationReplies|experienceReplies)\./.test(key)
   )
-  // Freie Fragen ohne erkennbares Thema können serverseitig im Portfolio gesucht werden.
-  const canSearchPortfolio = ownQuestion && !refersBack && topics.length === 0
+  // Ohne freigegebene Themen sucht der Server anhand der Frage nach passenden Quellen.
+  const canSearchPortfolio = ownQuestion && !refersBack
   if (aiPilotEnabled && !usePreparedFollowUp && (canUseTopicSources || canSearchPortfolio)) {
-    void requestPilotAnswer(question, topics, sequence)
+    void requestPilotAnswer(question, canUseTopicSources ? topics : [], sequence)
   }
 }
 </script>
