@@ -486,6 +486,7 @@ function normalizeEmployerQuestion(value: string): string {
     .replace(/\bvue ?3\b/g, 'vue')
     .trim()
     .replace(/^lernt (?:sie|ekaterina(?: schedlberger)?) gerne?(?: neues)?$/, 'lernt sie gern')
+    .replace(/^mag (?:sie|ekaterina(?: schedlberger)?) (?:neues )?lernen$/, 'lernt sie gern')
 }
 
 const employerQuestionAliases: Record<string, number> = {
