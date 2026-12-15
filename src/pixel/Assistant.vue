@@ -73,6 +73,10 @@ const answerProject = computed(() =>
   currentTopics.value.length === 1 ? currentTopics.value[0]?.project : undefined
 )
 
+const answerIncludesCv = computed(() =>
+  currentTopics.value.some(topic => topic.detailsPath === cvPath)
+)
+
 const answerPortfolioLink = computed(() => {
   if (answerProject.value) {
     return followUp.value ? undefined : `/#${answerProject.value.id}`
@@ -124,9 +128,9 @@ function updateOpenedCategory(category: string, event: Event) {
   }
 }
 
-// Hier zusätzliche Themen für den KI-Pilot freigeben. Die Einträge sind i18n-Antwortschlüssel.
-// Einzelne Projekte, Ausbildungen und Berufsstationen werden zusätzlich weiter unten freigegeben.
-const aiAnswerTopics = new Set([
+// Diese Themen kann der Server direkt als Quellen zuordnen.
+const aiSourceTopics = new Set([
+  'assistant.cvAnswer',
   'assistant.profileAnswer',
   'assistant.overview.projects',
   'assistant.educationAnswer', // Ausbildung im Überblick
@@ -401,6 +405,19 @@ function sendAssistantQuestion(
   assistantQuestion.value = ''
   scrollToCurrentQuestion(sequence)
 
+  prepareLocalReply(question, portfolioExample)
+
+  if (aiPilotEnabled) {
+    const topics = currentTopics.value
+      .map(topic => topic.answerKey)
+      .filter(key => aiSourceTopics.has(key) ||
+        /^assistant\.(projectReplies|educationReplies|experienceReplies)\./.test(key))
+      .slice(0, 5)
+    void requestPilotAnswer(question, topics, sequence)
+  }
+}
+
+function prepareLocalReply(question: string, portfolioExample: boolean) {
   const matches = findKnowledgeTopics(question)
   const cvTopic = matches.find(topic => topic.detailsPath === cvPath)
 
@@ -423,7 +440,11 @@ function sendAssistantQuestion(
     }
     const [faqTopic] = faqTopics
     const projectTopic = faqTopics.length === 1 && faqTopic?.project ? faqTopic : null
-    currentTopics.value = projectTopic ? [projectTopic] : []
+    const skillTopic = isSkillFollowUp(question) && lastTopic.value?.answerKey === javascriptTopicKey
+      ? lastTopic.value
+      : null
+    const replyTopic = projectTopic ?? skillTopic
+    currentTopics.value = replyTopic ? [replyTopic] : []
     followUp.value = null
     if (!isSkillFollowUp(question)) {
       lastTopic.value = faqTopics.length === 1 && faqTopic?.answerKey === javascriptTopicKey
@@ -496,34 +517,6 @@ function sendAssistantQuestion(
       !topic.overview
         ? topic
         : null
-  }
-
-  // Die KI erhält die Kennungen der erkannten Themen. Daraus wählt der Server seine Quellen.
-  const topics = currentTopics.value.map(
-    topic => topic.answerKey
-  )
-
-  const kind = followUp.value
-
-  // Vorbereitete Anschlussantworten haben bei diesen Rückfragen Vorrang vor der KI.
-  const usePreparedFollowUp =
-    kind === 'interest' ||
-    (
-      kind &&
-      kind !== 'unknown' &&
-      currentTopics.value.some(
-        topic => topic.followUps?.[kind]
-      )
-    )
-
-  const canUseTopicSources = topics.length > 0 && topics.length <= 5 && topics.every(key =>
-    aiAnswerTopics.has(key) ||
-    /^assistant\.(projectReplies|educationReplies|experienceReplies)\./.test(key)
-  )
-  // Ohne freigegebene Themen sucht der Server anhand der Frage nach passenden Quellen.
-  const canSearchPortfolio = ownQuestion && !refersBack
-  if (aiPilotEnabled && !usePreparedFollowUp && (canUseTopicSources || canSearchPortfolio)) {
-    void requestPilotAnswer(question, canUseTopicSources ? topics : [], sequence)
   }
 }
 </script>
@@ -688,7 +681,10 @@ function sendAssistantQuestion(
 
                 <article v-else-if="aiReply || employerFaqReply" class="assistant-reply">
                   <p class="assistant-reply-text">{{ aiReply || employerFaqReply }}</p>
-                  <div v-if="answerPortfolioLink || employerFaqDemoUrl" class="assistant-answer-links">
+                  <div v-if="answerPortfolioLink || employerFaqDemoUrl || answerIncludesCv" class="assistant-answer-links">
+                    <a v-if="answerIncludesCv" class="assistant-details" :href="cvPath" target="_blank" rel="noopener noreferrer">
+                      {{ replyText('cvDownload') }}
+                    </a>
                     <a
                       v-if="employerFaqDemoUrl"
                       class="assistant-details"
