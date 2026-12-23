@@ -1,3 +1,4 @@
+<!-- Zeigt den wiederverwendbaren Portfolio-Bereich PortfolioSection an. -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -63,6 +64,7 @@ const projectDateFormatter = computed(() =>
   })
 )
 
+// Formatiert das Datum eines Projekts.
 function formatProjectDate(month: string) {
   return projectDateFormatter.value.format(new Date(month + '-01T00:00:00'))
 }
@@ -73,12 +75,14 @@ const projectCount = computed(() => t('projectCount', {
   total: projects.length
 }))
 
+// Wechselt die Art der Projektauswahl.
 function switchProjectFilterMode(mode: ProjectFilterMode) {
   if (mode === projectFilterMode.value) return
   resetProjectFilters()
   projectFilterMode.value = mode
 }
 
+// Wählt einen Projektbereich aus oder ab.
 function toggleProjectArea(area: ProjectArea | '') {
   if (!area) {
     selectedAreas.value = []
@@ -93,6 +97,7 @@ function toggleProjectArea(area: ProjectArea | '') {
   selectedTechnologies.value = []
 }
 
+// Wählt eine Technologie aus oder ab.
 function toggleTechnology(option: string) {
   if (!option) {
     selectedTechnologies.value = []
@@ -106,11 +111,13 @@ function toggleTechnology(option: string) {
     : [...selected, option]
 }
 
+// Setzt die Projektfilter zurück.
 function resetProjectFilters() {
   selectedAreas.value = []
   selectedTechnologies.value = []
 }
 
+// Prüft, ob ein Projekt mit den aktuellen Filtern sichtbar ist.
 function isProjectVisible(id: string) {
   return visibleProjects.value.some((project) => project.id === id)
 }

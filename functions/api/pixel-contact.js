@@ -1,9 +1,11 @@
+// Datei: Prüft Kontaktanfragen und versendet Nachrichten über Resend.
 import { readJsonBody } from '../../src/server/readJsonBody.js'
 // Server-Schnittstelle für Kontaktanfragen. Prüft den Turnstile-Nachweis und versendet die Nachricht über Resend.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_BODY_BYTES = 16000
 const DAILY_SEND_LIMIT = 30
 
+// Erstellt eine HTTP-Antwort mit dem angegebenen Status.
 function response(/** @type {number} */ status) {
   return Response.json({ ok: status === 200 }, {
     status,

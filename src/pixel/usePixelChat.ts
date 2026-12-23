@@ -1,3 +1,4 @@
+// Datei: Steuert Fragen, lokale Antworten, KI-Anfragen und die Chat-Anzeige.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 // Erkennt das Thema einer Frage und sucht passende Antworten im FAQ-Katalog.
@@ -14,6 +15,7 @@ import { usePixelContact } from './usePixelContact'
 import { usePixelHistory } from './usePixelHistory'
 import { cvPath, unoWebDemoUrl } from '../data/portfolioData'
 
+// Verbindet die Chatsteuerung mit der Pixel-Oberfläche.
 export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent, projectId: string) => void) {
   // i18n liefert die gewählte Website-Sprache und die übersetzten Texte.
   const { locale, t } = useI18n({ useScope: 'global' })
@@ -63,6 +65,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   const currentTopics = ref<AssistantTopic[]>([])
   const followUp = ref<FollowUpKind | 'unknown' | null>(null)
 
+  // Prüft, ob ein Thema zum Portfolio gehört.
   function isPortfolioTopic(topic: AssistantTopic) {
     return Boolean(topic.project) || topic.answerKey === 'assistant.overview.projects'
   }
@@ -116,6 +119,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     suggestedCategories.value.find(({ category }) => category === openedCategory.value)
   )
 
+  // Merkt sich die geöffnete Kategorie der Beispielfragen.
   function updateOpenedCategory(category: string, event: Event) {
     const details = event.currentTarget as HTMLDetailsElement
     if (details.open) {
@@ -271,6 +275,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     })
   }
 
+  // Speichert die aktuelle Frage mit der verfügbaren Antwort.
   function saveCurrentReply(question: string) {
     let answer = ''
 
@@ -351,11 +356,13 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     }
   }
 
+  // Öffnet oder schließt die aktuelle Antwort.
   function toggleCurrentReply() {
     replyExpanded.value = !replyExpanded.value
     if (replyExpanded.value) scrollToCurrentQuestion(questionSequence)
   }
 
+  // Schließt die Antwort beim Klick außerhalb des Inhalts.
   function collapseReplyOnClick(event: MouseEvent) {
     const target = event.target
     if (
@@ -368,6 +375,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     replyExpanded.value = false
   }
 
+  // Öffnet oder schließt eine vorgeschlagene Frage.
   function toggleSuggestedQuestion(question: string, portfolioExample: boolean) {
     if (submittedQuestion.value === question) {
       toggleCurrentReply()
@@ -377,6 +385,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     sendAssistantQuestion(question, { portfolioExample })
   }
 
+  // Beantwortet eine auf dem Desktop ausgewählte Beispielfrage.
   async function selectDesktopExample(question: string, portfolioExample: boolean) {
     showExampleList.value = false
     toggleSuggestedQuestion(question, portfolioExample)
@@ -384,6 +393,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     questionTurn.value?.focus({ preventScroll: true })
   }
 
+  // Öffnet die Liste der Beispielfragen erneut.
   async function reopenDesktopExamples() {
     showExampleList.value = true
     await nextTick()
@@ -391,6 +401,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     examplePanel.value?.querySelector('button')?.focus({ preventScroll: true })
   }
 
+  // Beendet laufende Anfragen und setzt die Antwortanzeige zurück.
   function resetReply() {
     // Bei einer neuen Frage die vorbereitete Antwort der laufenden Anfrage sichern.
     if (aiPending.value) saveCurrentReply(submittedQuestion.value)
@@ -406,6 +417,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     return sequence
   }
 
+  // Schließt geöffnete Kategorien der Beispielfragen.
   function closeOpenExamples() {
     const openCategory = assistantScroll.value?.querySelector<HTMLDetailsElement>(
       '.assistant-suggestion-category[open]'
@@ -445,6 +457,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     }
   }
 
+  // Sucht passende lokale Antworten und behandelt Rückverweise.
   function prepareLocalReply(question: string, portfolioExample: boolean) {
     const matches = findKnowledgeTopics(question)
     const cvTopic = matches.find(topic => topic.detailsPath === cvPath)

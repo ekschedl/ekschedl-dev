@@ -1,3 +1,4 @@
+<!-- Zeigt den wiederverwendbaren Portfolio-Bereich ProjectGallery an. -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -31,12 +32,14 @@ const unoDemoOrigin = new URL(unoWebDemoUrl, window.location.origin).origin
 const demoConsentScope = unoDemoOrigin + '|'
 const demoHosts = [new URL(todoDemoUrl).hostname, new URL(unoDemoOrigin).hostname].join(', ')
 
+// Prüft die gespeicherte Auswahl der Demoansicht.
 function readDemoChoice(value: string | null) {
         if (value === demoConsentScope + 'allow') return 'allow'
         if (value === demoConsentScope + 'deny') return 'deny'
         return null
     }
 
+// Übernimmt die Demoauswahl aus einem anderen Browser-Tab.
 function syncDemoChoice(event: StorageEvent) {
     if (event.key === demoConsentKey || event.key === null) {
         demoChoice.value = readDemoChoice(event.newValue)
@@ -54,6 +57,7 @@ onMounted(() => {
 
 onUnmounted(() => window.removeEventListener('storage', syncDemoChoice))
 
+// Speichert die gewählte Demoansicht.
 function setDemoChoice(choice: DemoChoice) {
     demoChoice.value = choice
     try {
@@ -72,17 +76,20 @@ const hotelSlide = computed(() => activeGallery.value.slides[hotelSlideIndex.val
 
 const hotelSlideCaption = computed(() => t(`galleryCaptions.${hotelSlide.value.captionKey}`))
 
+// Öffnet die Galerie für das ausgewählte Projekt.
 function openProjectGallery(project: keyof typeof projectGalleries, startAt = 0) {
     galleryProject.value = project
     hotelSlideIndex.value = startAt
     hotelGallery.value?.showModal()
     }
 
+// Wechselt das angezeigte Bild der Hotelgalerie.
 function changeHotelSlide(direction: number) {
     const count = activeGallery.value.slides.length
     if (count > 1) hotelSlideIndex.value = (hotelSlideIndex.value + direction + count) % count
     }
 
+// Öffnet die Einstellungen der Projektdemo.
 function openDemoSettings() {
     demoSettings.value?.showModal()
     }

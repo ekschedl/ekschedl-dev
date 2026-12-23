@@ -1,3 +1,4 @@
+// Datei: Enthält Projektdaten, Technologien und Links des Portfolios.
 // Gemeinsame Portfoliodaten. Enthält Projekte, Technologien sowie Links zu Lebenslauf und Demos.
 export const cvPath = '/cv/Schedlberger_Lebenslauf_Softwareentwicklerin_12_26.pdf'
 

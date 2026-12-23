@@ -1,3 +1,4 @@
+// Datei: Liest JSON-Anfragen mit einer festen Größenbegrenzung.
 export async function readJsonBody(request, maxBytes) {
   const reader = request.body?.getReader()
   if (!reader) return null

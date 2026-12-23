@@ -1,3 +1,4 @@
+// Datei: Ordnet Projekten ihre Galerie-Bilder und Medien zu.
 import {
   hotelConsoleImage,
   projects,

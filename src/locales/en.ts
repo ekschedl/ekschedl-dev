@@ -1,3 +1,4 @@
+// Datei: Enthält die Website-Texte und Pixel-FAQ in Englisch.
 // Englische Texte für die Oberfläche und Pixel sowie die 350 englischen Arbeitgeberfragen.
 import { pixelFacts, jawaExperienceMonths, formatKnowledgeMonth } from '../pixel/facts'
 

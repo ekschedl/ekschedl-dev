@@ -1,3 +1,4 @@
+// Datei: Sammelt veröffentlichte Portfolio-Texte für die KI und sucht passende Quellen.
 // Vorhandene Sprachtexte und Projektdaten als Wissensquellen für die KI-Schnittstelle sammeln.
 import de, { employerFaq as germanFaq } from '../locales/de'
 import en, { employerFaq as englishFaq } from '../locales/en'
@@ -52,6 +53,7 @@ const stopWords = new Set(`
   это этом этот была было были есть может могла про расскажи пожалуйста
 `.trim().split(/\s+/))
 
+// Extrahiert relevante Suchwörter aus einem Text.
 function searchTerms(text: string) {
   const words = text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
     .replace(/ß/g, 'ss').match(/[\p{L}\p{N}]+/gu) ?? []
@@ -112,6 +114,7 @@ function createPixelSourceSearch(sources: ReadonlyMap<string, string>) {
   }
 }
 
+// Bereitet die Wissensquellen und Suche für eine Sprache vor.
 export function createPixelKnowledge(language: KnowledgeLanguage) {
   const sources = getPixelSources(language)
   return { sources, findRelatedSources: createPixelSourceSearch(sources) }

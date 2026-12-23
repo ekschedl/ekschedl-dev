@@ -107,6 +107,7 @@ const formatter = computed(() => new Intl.DateTimeFormat(
   { month: 'long', year: 'numeric', timeZone: 'UTC' }
 ))
 
+// Formatiert eine Monatsangabe für die Anzeige.
 function formatMonth(value: string) {
   return formatter.value.format(new Date(value + '-01T00:00:00Z'))
 }

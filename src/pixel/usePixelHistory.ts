@@ -1,6 +1,8 @@
+// Datei: Speichert Pixel-Fragen und Antworten mit Turnstile-Prüfung in der Historie.
 import { ref, onBeforeUnmount } from 'vue'
 import { turnstileApi, loadTurnstile } from './turnstile'
 
+// Verwaltet die Speicherung des Chatverlaufs.
 export function usePixelHistory() {
 
   const historySiteKey =
@@ -124,6 +126,7 @@ export function usePixelHistory() {
     if (!disposed) console.warn('Chat history could not be saved')
   }
 
+  // Stellt einen Verlaufseintrag in die Speicherwarteschlange.
   function saveChatHistory(question: string, answer: string) {
     if (!historyEnabled || disposed) return
 

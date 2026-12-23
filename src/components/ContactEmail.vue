@@ -3,6 +3,7 @@
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+// Öffnet das E-Mail-Programm mit der Kontaktadresse.
 function writeEmail() {
   const address = ['ek.schedl', 'gmail.com'].join('@')
   window.location.href = 'mailto:' + address

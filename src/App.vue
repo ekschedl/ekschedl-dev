@@ -33,10 +33,12 @@ const isExperience = /^\/berufserfahrung\/?$/i.test(window.location.pathname)
 const isEducation = /^\/ausbildung\/?$/i.test(window.location.pathname)
 const portfolioName = computed(() => t('portfolioName'))
 
+// Erstellt einen Link zum passenden Abschnitt der Startseite.
 function homeLink(hash: string) {
   return isEducation || isExperience || legalPage ? '/' + hash : hash
 }
 
+// Aktualisiert Seitentitel und Sprache des Dokuments.
 function updatePageLanguage() {
   document.documentElement.lang = locale.value
   const pageTitle = legalPage ? `legal.${legalPage}` : isEducation ? 'educationPage.title' : isExperience ? 'experiencePage.title' : null
@@ -65,6 +67,7 @@ watch(darkMode, (enabled) => {
   document.documentElement.dataset.theme = theme
 })
 
+// Wechselt zwischen hellem und dunklem Design.
 function toggleTheme() {
   darkMode.value = !darkMode.value
   try {
@@ -74,6 +77,7 @@ function toggleTheme() {
   }
 }
 
+// Öffnet die Galerie für das ausgewählte Projekt.
 function openProjectGallery(
   project: keyof typeof projectGalleries,
   startAt = 0
@@ -81,10 +85,12 @@ function openProjectGallery(
   projectGalleryRef.value?.openProjectGallery(project, startAt)
 }
 
+// Öffnet die Einstellungen der Projektdemo.
 function openDemoSettings() {
   projectGalleryRef.value?.openDemoSettings()
 }
 
+// Öffnet das angeforderte Projekt im Portfolio.
 async function openProject(event: MouseEvent, id: string) {
   const portfolio = portfolioSectionRef.value
   if (!portfolio || portfolio.isProjectVisible(id)) return
@@ -102,6 +108,7 @@ async function openProject(event: MouseEvent, id: string) {
   }
 }
 
+// Speichert die gewählte Sprache und aktualisiert die Anzeige.
 function changeLanguage(next: Language) {
   locale.value = next.toLowerCase()
   try {
@@ -112,10 +119,12 @@ function changeLanguage(next: Language) {
   menuOpen.value = false
 }
 
+// Schließt das Navigationsmenü.
 function closeMenu() {
   menuOpen.value = false
 }
 
+// Scrollt zum Seitenanfang.
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }

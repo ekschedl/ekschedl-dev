@@ -1,3 +1,4 @@
+<!-- Zeigt den wiederverwendbaren Portfolio-Bereich ContactSection an. -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import ContactEmail from './ContactEmail.vue'

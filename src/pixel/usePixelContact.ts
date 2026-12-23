@@ -1,6 +1,8 @@
+// Datei: Steuert Kontaktformular, Turnstile-Prüfung und Nachrichtenversand.
 import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { turnstileApi, loadTurnstile } from './turnstile'
 
+// Verwaltet das Kontaktformular und seine Sicherheitsprüfung.
 export function usePixelContact() {
   // Eigenständiges Kontaktformular. Die Nachricht geht über die Server-Schnittstelle an Resend.
   const contactOpen = ref(false)
@@ -23,6 +25,7 @@ export function usePixelContact() {
   let turnstileWidget: string | undefined
   let disposed = false
 
+  // Öffnet das Kontaktformular und startet die Turnstile-Prüfung.
   async function showContact() {
     contactOpen.value = true
     await nextTick()
@@ -30,6 +33,7 @@ export function usePixelContact() {
     void prepareContactVerification()
   }
 
+  // Wechselt vom Kontaktformular zurück zum Chat.
   async function returnToChat() {
     contactOpen.value = false
     await nextTick()

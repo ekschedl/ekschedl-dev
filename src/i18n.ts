@@ -1,3 +1,4 @@
+// Datei: Richtet die Sprachverwaltung für Deutsch, Englisch und Russisch ein.
 // Sprachverwaltung. Registriert Deutsch, Englisch und Russisch und legt die Standardsprache fest.
 import { createI18n } from 'vue-i18n'
 

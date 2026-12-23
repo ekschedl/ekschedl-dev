@@ -1,3 +1,4 @@
+-- Legt die D1-Tabelle und Indizes für den Chatverlauf an.
 -- Erhält vorhandene Einträge. Als D1-Migration genau einmal anwenden.
 CREATE TABLE IF NOT EXISTS chat_history (
     id INTEGER PRIMARY KEY,

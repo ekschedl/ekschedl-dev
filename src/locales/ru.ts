@@ -1,3 +1,4 @@
+// Datei: Enthält die Website-Texte und Pixel-FAQ in Russisch.
 // Russische Texte für die Oberfläche und Pixel sowie die 350 russischen Arbeitgeberfragen.
 import { pixelFacts, jawaExperienceMonths, formatKnowledgeMonth } from '../pixel/facts'
 

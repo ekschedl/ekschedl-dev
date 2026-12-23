@@ -1,3 +1,4 @@
+// Datei: Erkennt die Sprache und sucht passende Themen und vorbereitete FAQ-Antworten.
 // Fragen erkennen und passende Themen oder FAQ-Antworten in Deutsch, Englisch und Russisch finden.
 import { employerFaq as germanFaq } from '../locales/de'
 import { employerFaq as englishFaq } from '../locales/en'
@@ -367,6 +368,7 @@ const topics: KnowledgeTopic[] = [
   }
 ]
 
+// Vereinheitlicht Text für die Suche nach Stichwörtern.
 function normalize(value: string) {
   return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
     .replace(/ß/g, 'ss')
@@ -383,6 +385,7 @@ function normalize(value: string) {
     .trim()
 }
 
+// Bereitet Stichwörter für die Themenerkennung vor.
 function compileKeywords(keywords: string[]) {
   return [...new Set(keywords)].map(keyword => ({
     words: normalize(keyword).split(/\s+/),
@@ -403,6 +406,7 @@ const searchableTopics = topics.map(topic => ({
   ))
 }))
 
+// Vergleicht die Wörter einer Frage mit den Stichwörtern.
 function matchKeywords(question: string[], keywords: ReturnType<typeof compileKeywords>) {
   return keywords.flatMap(({ words, prefix }) =>
     question.flatMap((_, start) => {
@@ -417,6 +421,7 @@ function matchKeywords(question: string[], keywords: ReturnType<typeof compileKe
 
 type KeywordMatch = { start: number; length: number }
 
+// Bevorzugt spezifischere Treffer gegenüber kürzeren Treffern.
 function preferLongerMatches(
   matches: { topic: KnowledgeTopic; names: KeywordMatch[]; tools: KeywordMatch[] }[],
   field: 'names' | 'tools'
@@ -442,6 +447,7 @@ const incompleteQuestionTopic: KnowledgeTopic = {
   answerKey: 'assistant.incompleteQuestionAnswer'
 }
 
+// Sucht Wissensthemen, die zur Frage passen.
 export function findKnowledgeTopics(question: string) {
   const normalized = normalize(question)
   if (/^(?:was|wer|wie|wo|wann|warum|what|who|how|where|when|why|что|кто|как|где|когда|почему)?$/u.test(normalized)) {
@@ -523,6 +529,7 @@ const employerQuestionAliases: Record<string, number> = {
   'wie viele stunden mag sie arbeiten': 144
 }
 
+// Vereinheitlicht Namensvarianten für die FAQ-Suche.
 function normalizeCandidateName(question: string) {
   return question
     .replace(
@@ -536,6 +543,7 @@ function normalizeCandidateName(question: string) {
     .replace(/(?<!\p{L})(?:екатерина(?: шедльбергер)?|она)(?!\p{L})/gu, 'екатерина')
 }
 
+// Erstellt einen Suchindex für die Arbeitgeber-FAQ.
 function indexEmployerFaq(entries: readonly { id: number; question: string; answer: string }[]) {
   const entriesById = new Map(entries.map(entry => [entry.id, entry]))
   const exact = new Map<string, string | null>()
@@ -560,6 +568,7 @@ const faqIndexes = new Map([
   ['ru', indexEmployerFaq(russianFaq)]
 ])
 
+// Liest die gewünschten FAQ-Fragen in der gewählten Sprache.
 export function getEmployerFaqQuestions(ids: readonly number[], language: string) {
   const index = faqIndexes.get(language) ?? faqIndexes.get('de')
   return ids.flatMap(id => {
@@ -635,10 +644,12 @@ const skillFollowUps = new Set([
   'насколько хорошо она в этом разбирается'
 ])
 
+// Erkennt Anschlussfragen zu bereits genannten Fähigkeiten.
 export function isSkillFollowUp(question: string) {
   return skillFollowUps.has(normalizeEmployerQuestion(question))
 }
 
+// Sucht eine vorbereitete Antwort auf eine Arbeitgeberfrage.
 export function findEmployerFaqAnswer(question: string, language = 'de', previousTopicKey?: string): string | null {
   const index = faqIndexes.get(language)
   if (!index) return null
@@ -680,6 +691,7 @@ const englishWords = new Set([
   'your', 'please', 'and', 'education', 'experience', 'projects', 'hello', 'thanks', 'strengths', 'weaknesses', 'teamwork', 'hours', 'permit', 'hobbies', 'resume', 'résumé'
 ])
 
+// Erkennt Deutsch, Englisch oder Russisch in der Frage.
 export function detectAssistantLanguage(question: string) {
   const words = question.toLowerCase().normalize('NFC').match(/\p{L}+/gu) ?? []
   const scores = { de: 0, en: 0, ru: 0 }

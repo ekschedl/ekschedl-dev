@@ -1,3 +1,4 @@
+<!-- Zeigt den wiederverwendbaren Portfolio-Bereich HeroSection an. -->
 
 <script setup lang="ts">
 import { computed } from 'vue'

@@ -1,3 +1,4 @@
+// Datei: Lädt das Cloudflare-Turnstile-Skript und stellt seine Schnittstelle bereit.
 export type Turnstile = {
   render: (container: HTMLElement, options: {
     sitekey: string
@@ -17,6 +18,7 @@ export type Turnstile = {
 
 let turnstileScript: Promise<void> | undefined
 
+// Liest die Turnstile-Schnittstelle aus dem Browser.
 export function turnstileApi() {
   return (window as Window & {
     turnstile?: Turnstile

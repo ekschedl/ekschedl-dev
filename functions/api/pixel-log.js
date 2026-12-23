@@ -1,13 +1,16 @@
+// Datei: Prüft und speichert den Pixel-Chatverlauf in D1.
 import { readJsonBody } from '../../src/server/readJsonBody.js'
 const MAX_BODY_BYTES = 64 * 1024
 const MAX_ENTRIES_PER_MINUTE = 120
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
+// Erstellt eine HTTP-Antwort mit dem angegebenen Status.
 function response(status, error, headers = {}) {
   const options = { status, headers: { 'Cache-Control': 'no-store', ...headers } }
   return error ? Response.json({ error }, options) : new Response(null, options)
 }
 
+// Verarbeitet eine POST-Anfrage für diesen Endpunkt.
 export async function onRequestPost({ request, env }) {
   const { origin, hostname } = new URL(request.url)
   if (request.headers.get('Origin') !== origin) return response(403, 'origin')

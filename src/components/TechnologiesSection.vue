@@ -1,3 +1,4 @@
+<!-- Zeigt den wiederverwendbaren Portfolio-Bereich TechnologiesSection an. -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -21,6 +22,7 @@ const filterableSkillGroupKeys: SkillGroupKey[] = [
   'ai'
 ]
 
+// Öffnet oder schließt eine Technologiegruppe.
 function toggleSkillGroup(key?: SkillGroupKey) {
   if (!key) {
     selectedSkillGroups.value = []
@@ -45,11 +47,13 @@ const visibleSkillGroups = computed(() =>
   )
 )
 
+// Markiert ein geladenes Technologie-Symbol.
 function handleSkillIconLoad(event: Event) {
   const image = event.currentTarget as HTMLImageElement
   image.parentElement?.classList.add('has-icon')
 }
 
+// Behandelt ein fehlendes Technologie-Symbol.
 function handleSkillIconError(event: Event) {
   (event.currentTarget as HTMLImageElement).hidden = true
 }

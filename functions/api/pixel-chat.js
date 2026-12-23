@@ -1,3 +1,4 @@
+// Datei: Prüft Chat-Anfragen und erstellt Antworten mit Cloudflare Workers AI.
 import { readJsonBody } from '../../src/server/readJsonBody.js'
 // Server-Schnittstelle für KI-Antworten. Prüft Anfragen, lädt passende Wissensquellen und ruft Cloudflare Workers AI auf.
 import { createPixelKnowledge } from '../../src/pixel/sources.ts'
@@ -17,6 +18,7 @@ const knowledgeByLanguage = new Map(LANGUAGE_NAMES.map(([code, name]) => [
   code, { name, ...createPixelKnowledge(code) }
 ]))
 
+// Erstellt eine JSON-Antwort mit dem angegebenen HTTP-Status.
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 }
@@ -27,6 +29,7 @@ function getLegacyProjectTopics(input) {
   return projects.map(id => typeof id === 'string' ? `assistant.projectReplies.${id}` : null)
 }
 
+// Verarbeitet eine POST-Anfrage für diesen Endpunkt.
 export async function onRequestPost({ request, env }) {
   if (env.VITE_PIXEL_AI_PILOT !== 'true' || !env.AI) return json({ error: 'offline' }, 503)
   if (request.headers.get('Origin') !== new URL(request.url).origin) return json({ error: 'origin' }, 403)

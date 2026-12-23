@@ -1,3 +1,4 @@
+// Datei: Löscht alte Chatverläufe beim geplanten Worker-Lauf.
 // Der separate Worker erhält denselben D1-Bindungsnamen wie die Pages-Funktion.
 export default {
   async scheduled(_event, env) {

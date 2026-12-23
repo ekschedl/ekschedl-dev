@@ -34,6 +34,7 @@ const visibleEntries = computed(() => indexedEntries
   })
 )
 
+// Setzt die Auswahl auf der Ausbildungsseite zurück.
 function resetEducationControls() {
   selectedCategory.value = 'all'
   sortOrder.value = 'newest'
@@ -44,6 +45,7 @@ const formatter = computed(() => new Intl.DateTimeFormat(
   { month: 'long', year: 'numeric', timeZone: 'UTC' }
 ))
 
+// Formatiert eine Monatsangabe für die Anzeige.
 function formatMonth(value: string) {
   return formatter.value.format(new Date(value + '-01T00:00:00Z'))
 }

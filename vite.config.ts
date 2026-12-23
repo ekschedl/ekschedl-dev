@@ -1,3 +1,4 @@
+// Datei: Konfiguriert Vite und erstellt SEO-Dateien für die Portfolio-Seiten.
 import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, type Plugin } from 'vite'
@@ -22,6 +23,7 @@ const portfolioPages = [
   }
 ]
 
+// Erstellt Seitenmetadaten, Sitemap und robots.txt beim Build.
 function portfolioSeo(): Plugin {
   return {
     name: 'portfolio-seo',

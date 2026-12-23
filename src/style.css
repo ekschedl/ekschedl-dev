@@ -1,3 +1,4 @@
+/* Enthält die globalen Farben, Schriftarten und responsiven Layouts. */
 /* Gemeinsames Design der Website. Definiert Farben, Abstände, Layout und globale Darstellungsregeln. */
 @import url('/fonts/ibm-plex.css');
 :root {
