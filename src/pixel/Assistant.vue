@@ -1013,9 +1013,7 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
         <div class="assistant-footer-actions">
           <p id="pixel-ai-notice" class="assistant-status">
             <template v-if="historyEnabled">{{ t('assistant.historyNotice') + ' ' }}</template>
-            <a href="/Datenschutz#pixel-ki" target="_blank" rel="noopener">
-              {{ t('legal.privacy') }}
-            </a>
+            <a href="/Datenschutz#pixel-ki" target="_blank" rel="noopener">{{ t('legal.privacy') }}</a>
           </p>
           <button
             ref="contactTrigger"
@@ -1029,7 +1027,6 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
         </div>
 
         <div v-if="historyEnabled" ref="historyContainer"></div>
-
       </div>
 
     </div>
@@ -1643,7 +1640,6 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
 }
 
 .assistant-status {
-  align-self: center;
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.45;

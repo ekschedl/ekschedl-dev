@@ -1,6 +1,7 @@
 // Server-Schnittstelle für Kontaktanfragen. Prüft den Turnstile-Nachweis und versendet die Nachricht über Resend.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_BODY_BYTES = 16000
+const DAILY_SEND_LIMIT = 30
 
 function response(/** @type {number} */ status) {
   return Response.json({ ok: status === 200 }, {
@@ -11,6 +12,7 @@ function response(/** @type {number} */ status) {
 
 /**
  * @param {{request: Request, env: {
+ *   DB?: D1Database,
  *   RESEND_API_KEY?: string,
  *   PIXEL_CONTACT_TO?: string,
  *   PIXEL_CONTACT_FROM?: string,
@@ -67,7 +69,7 @@ export async function onRequestPost({ request, env }) {
     return response(400)
   }
 
-  if (!env.RESEND_API_KEY || !env.PIXEL_CONTACT_TO || !env.TURNSTILE_SECRET_KEY) return response(503)
+  if (!env.DB || !env.RESEND_API_KEY || !env.PIXEL_CONTACT_TO || !env.TURNSTILE_SECRET_KEY) return response(503)
 
   const token = form.turnstileToken
   if (typeof token !== 'string' || !token || token.length > 2048) return response(422)
@@ -85,6 +87,22 @@ export async function onRequestPost({ request, env }) {
     if (result.success !== true || result.hostname !== url.hostname || result.action !== 'pixel_contact') {
       return response(422)
     }
+  } catch {
+    return response(503)
+  }
+
+  // Erst gültige Turnstile-Nachweise zählen. Die Datenbank speichert nur die Tagesanzahl.
+  try {
+    const quota = await env.DB.prepare(
+      `INSERT INTO pixel_contact_quota (id, day, attempts)
+       VALUES (1, date('now'), 1)
+       ON CONFLICT(id) DO UPDATE SET
+         day = excluded.day,
+         attempts = CASE WHEN day = excluded.day THEN attempts + 1 ELSE 1 END
+       WHERE day <> excluded.day OR attempts < ?`
+    ).bind(DAILY_SEND_LIMIT).run()
+
+    if (quota.meta.changes === 0) return response(429)
   } catch {
     return response(503)
   }
