@@ -16,6 +16,7 @@ import { usePixelHistory } from './usePixelHistory'
 import { cvPath, unoWebDemoUrl } from '../data/portfolioData'
 
 // Verbindet die Chatsteuerung mit der Pixel-Oberfläche.
+// Ohne diese Funktion: Die Oberfläche hätte keine Steuerung für Fragen und Antworten.
 export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent, projectId: string) => void) {
   // i18n liefert die gewählte Website-Sprache und die übersetzten Texte.
   const { locale, t } = useI18n({ useScope: 'global' })
@@ -34,6 +35,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   const employerFaqDemoUrl = ref<string | null>(null)
 
   // Dieser Build-Schalter aktiviert KI-Anfragen. Auch der Server muss den Pilot freigeben.
+// Der Schalter kommt aus der Build-Konfiguration. Nur bei "true" wird die KI angefragt.
   const aiPilotEnabled = import.meta.env.VITE_PIXEL_AI_PILOT === 'true'
   const aiReply = ref('')
   const aiPending = ref(false)
@@ -70,6 +72,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     return Boolean(topic.project) || topic.answerKey === 'assistant.overview.projects'
   }
 
+// Ein Projektlink ist nur eindeutig, wenn genau ein Projekt erkannt wurde.
   const answerProject = computed(() =>
     currentTopics.value.length === 1 ? currentTopics.value[0]?.project : undefined
   )
@@ -78,6 +81,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     currentTopics.value.some(topic => topic.detailsPath === cvPath)
   )
 
+// Für eine einzelne Projektantwort verlinken wir das Projekt. Für Übersichten nutzen wir die Projektliste.
   const answerPortfolioLink = computed(() => {
     if (answerProject.value) {
       return followUp.value ? undefined : `/#${answerProject.value.id}`
@@ -152,6 +156,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   )
 
   // Holt einen Text per i18n-Schlüssel aus de.ts, en.ts oder ru.ts in der ermittelten Antwortsprache.
+  // Ohne diese Funktion: Übersetzte Antworten könnten hier nicht über ihren Schlüssel geladen werden.
   function replyText(
     key: string,
     params: Record<string, string> = {}
@@ -160,6 +165,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Wählt eine hinterlegte Antwort zur Anschlussfrage oder einen Hinweis auf fehlende Angaben.
+  // Ohne diese Funktion: Passende Texte für Anschlussfragen könnten hier nicht ausgewählt werden.
   function followUpText(
     topic: AssistantTopic,
     kind: FollowUpKind | 'unknown'
@@ -184,6 +190,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
 
   // Entfernt automatische Altersangaben aus Projektbeschreibungen.
   // Das Erstellungsdatum bleibt erhalten.
+  // Ohne diese Funktion: Automatische Altersangaben könnten in Projektantworten stehen bleiben.
   function withoutProjectAge(text: string): string {
     return text
       .replace(
@@ -239,6 +246,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   )
 
   // Schließt Pixel beim normalen Öffnen eines Links und meldet Projektlinks an die übergeordnete Seite.
+  // Ohne diese Funktion: Projektlinks würden die Hauptseite über das Öffnen des Projekts nicht informieren.
   function openAnswerLink(
     event: MouseEvent,
     projectId?: string
@@ -265,6 +273,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Zeigt den Beginn der aktuellen Frage und lässt lange Antworten ab ihrem Anfang lesbar.
+  // Ohne diese Funktion: Lange Antworten könnten außerhalb des sichtbaren Bereichs beginnen.
   function scrollToCurrentQuestion(sequence: number) {
     void nextTick(() => {
       const scroll = assistantScroll.value
@@ -276,7 +285,9 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Speichert die aktuelle Frage mit der verfügbaren Antwort.
+  // Ohne diese Funktion: Die aktuelle Antwort würde an dieser Stelle nicht im Verlauf gespeichert.
   function saveCurrentReply(question: string) {
+// Für die Historie brauchen wir genau den Text, den Pixel gerade anzeigen kann.
     let answer = ''
 
     if (aiReply.value) {
@@ -303,21 +314,25 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
 
   // Sendet Frage, Themenkennungen und Sprache an /api/pixel-chat.
   // Der Server holt dazu die hinterlegten Fakten und ruft Cloudflare Workers AI auf.
+  // Ohne diese Funktion: Pixel könnte keine neue Antwort vom Sprachmodell abrufen.
   async function requestPilotAnswer(
     question: string,
     topics: string[],
     sequence: number
   ) {
+// Mit diesem Controller können wir die Anfrage abbrechen, wenn eine neue Frage kommt.
     const request = new AbortController()
     aiRequest = request
     aiPending.value = true
 
+// Nach zwölf Sekunden brechen wir die Anfrage ab, damit der Chat nicht endlos lädt.
     const timeout = window.setTimeout(() => request.abort(), 12000)
     const cancelled = new Promise<null>(resolve => {
       request.signal.addEventListener('abort', () => resolve(null), { once: true })
     })
 
     try {
+// Wir warten auf die Antwort oder auf den Abbruch. Das zuerst eintretende Ereignis entscheidet.
       const response = await Promise.race([
         fetch('/api/pixel-chat', {
           method: 'POST',
@@ -334,6 +349,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
         cancelled
       ])
 
+// Eine verspätete Antwort darf eine neuere Frage nicht überschreiben.
       if (disposed || sequence !== questionSequence || request.signal.aborted) return
 
       const answer = response?.answer
@@ -357,12 +373,14 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Öffnet oder schließt die aktuelle Antwort.
+  // Ohne diese Funktion: Der Besucher könnte die Antwort hier nicht ein- oder ausklappen.
   function toggleCurrentReply() {
     replyExpanded.value = !replyExpanded.value
     if (replyExpanded.value) scrollToCurrentQuestion(questionSequence)
   }
 
   // Schließt die Antwort beim Klick außerhalb des Inhalts.
+  // Ohne diese Funktion: Die Antwort bliebe beim entsprechenden Klick geöffnet.
   function collapseReplyOnClick(event: MouseEvent) {
     const target = event.target
     if (
@@ -376,6 +394,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Öffnet oder schließt eine vorgeschlagene Frage.
+  // Ohne diese Funktion: Die vorgeschlagene Frage würde hier nicht geöffnet oder geschlossen.
   function toggleSuggestedQuestion(question: string, portfolioExample: boolean) {
     if (submittedQuestion.value === question) {
       toggleCurrentReply()
@@ -386,6 +405,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Beantwortet eine auf dem Desktop ausgewählte Beispielfrage.
+  // Ohne diese Funktion: Die Desktop-Auswahl würde die Beispielfrage nicht direkt öffnen.
   async function selectDesktopExample(question: string, portfolioExample: boolean) {
     showExampleList.value = false
     toggleSuggestedQuestion(question, portfolioExample)
@@ -394,6 +414,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Öffnet die Liste der Beispielfragen erneut.
+  // Ohne diese Funktion: Die geschlossene Liste der Beispiele würde hier nicht wieder erscheinen.
   async function reopenDesktopExamples() {
     showExampleList.value = true
     await nextTick()
@@ -402,6 +423,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Beendet laufende Anfragen und setzt die Antwortanzeige zurück.
+  // Ohne diese Funktion: Alte Antworten und laufende Anfragen könnten die nächste Frage beeinflussen.
   function resetReply() {
     // Bei einer neuen Frage die vorbereitete Antwort der laufenden Anfrage sichern.
     if (aiPending.value) saveCurrentReply(submittedQuestion.value)
@@ -418,6 +440,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Schließt geöffnete Kategorien der Beispielfragen.
+  // Ohne diese Funktion: Geöffnete Beispielkategorien könnten neben der eigenen Frage stehen bleiben.
   function closeOpenExamples() {
     const openCategory = assistantScroll.value?.querySelector<HTMLDetailsElement>(
       '.assistant-suggestion-category[open]'
@@ -427,15 +450,19 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Hauptablauf für eigene Fragen und Vorschlagsbuttons.
+  // Ohne diese Funktion: Eine abgeschickte Frage würde keine Antwortsuche starten.
   function sendAssistantQuestion(
     input: string,
     { portfolioExample = false, ownQuestion = false } = {}
   ) {
+// Leerzeichen am Anfang und Ende entfernen, bevor wir die Frage prüfen.
     const question = input.trim()
 
+// Leere und zu lange Fragen werden nicht gesendet.
     if (!question || question.length > 500) return
 
     if (ownQuestion) closeOpenExamples()
+// Alte Antworten zurücksetzen und der neuen Frage eine laufende Nummer geben.
     const sequence = resetReply()
 
     submittedQuestion.value = question
@@ -443,9 +470,12 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     assistantQuestion.value = ''
     scrollToCurrentQuestion(sequence)
 
+// Zuerst eine vorbereitete Antwort suchen. Sie steht auch bei einem KI-Ausfall zur Verfügung.
     prepareLocalReply(question, portfolioExample)
 
+// Nur bei aktiviertem KI-Modus zusätzlich den Server fragen.
     if (aiPilotEnabled) {
+// Nur bekannte Themenkennungen senden. Der Server lädt die passenden Fakten selbst.
       const topics = currentTopics.value
         .map(topic => topic.answerKey)
         .filter(key => aiSourceTopics.has(key) ||
@@ -458,7 +488,9 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
   }
 
   // Sucht passende lokale Antworten und behandelt Rückverweise.
+  // Ohne diese Funktion: Pixel hätte keine vorbereitete Antwort als Grundlage oder Ausweichmöglichkeit.
   function prepareLocalReply(question: string, portfolioExample: boolean) {
+// Die Stichwortsuche liefert mögliche Themen für diese Frage.
     const matches = findKnowledgeTopics(question)
     const cvTopic = matches.find(topic => topic.detailsPath === cvPath)
 
@@ -470,6 +502,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
     }
 
     // Zuerst in den FAQ der erkannten Sprache suchen. Ohne Sprachhinweis gilt die Website-Sprache.
+// Die vorbereiteten Arbeitgeberfragen haben Vorrang bei passenden Treffern.
     const employerAnswer = findEmployerFaqAnswer(question, answerLanguage.value, lastTopic.value?.answerKey)
 
     if (employerAnswer) {
@@ -502,6 +535,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
       return
     }
 
+// Wörter wie „dieses Projekt“ beziehen sich häufig auf die vorherige Antwort.
     const refersToProject = projectReference.test(question)
 
     // Wörter wie „dort“ oder „dabei“ können sich auf das zuletzt erkannte Thema beziehen.
@@ -509,6 +543,7 @@ export function usePixelChat(emit: (event: 'openProject', mouseEvent: MouseEvent
       refersToProject ||
       /(?<!\p{L})(dort|dabei|there|там)(?!\p{L})/iu.test(question)
 
+// Das letzte Thema hilft nur, wenn es zur neuen Frage passt.
     const previous = lastTopic.value
     const canReusePreviousTopic = previous && (!refersToProject || previous.project)
 

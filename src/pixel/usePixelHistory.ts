@@ -3,6 +3,7 @@ import { ref, onBeforeUnmount } from 'vue'
 import { turnstileApi, loadTurnstile } from './turnstile'
 
 // Verwaltet die Speicherung des Chatverlaufs.
+// Ohne diese Funktion: Pixel hätte keine Warteschlange zum Speichern des Verlaufs.
 export function usePixelHistory() {
 
   const historySiteKey =
@@ -17,6 +18,7 @@ export function usePixelHistory() {
   let cancelVerification: (() => void) | undefined
 
   // Neuen Turnstile-Token erzeugen
+  // Ohne diese Funktion: Der Server hätte für diesen Eintrag keinen neuen Turnstile-Nachweis.
   async function getHistoryToken(): Promise<string> {
 
     if (!historySiteKey) {
@@ -88,13 +90,17 @@ export function usePixelHistory() {
   }
 
   // Frage und Antwort speichern. Die Kennung bleibt bei allen Versuchen gleich.
+  // Ohne diese Funktion: Der vorbereitete Eintrag würde nicht an den Server gesendet.
   async function sendEntry(entry: { requestId: string; question: string; answer: string }) {
+// Wir versuchen das Speichern höchstens dreimal. Jeder Versuch nutzt dieselbe Eintragskennung.
     for (let attempt = 0; attempt < 3 && !disposed; attempt++) {
       let delay = 1000 * (attempt + 1)
       try {
+// Turnstile-Nachweise sind nur einmal nutzbar. Deshalb brauchen wir pro Versuch einen neuen.
         const token = await getHistoryToken()
         if (disposed) return
 
+// Frage, Antwort, Kennung und Nachweis gehen gemeinsam an den Server.
         const response = await fetch('/api/pixel-log', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -103,7 +109,9 @@ export function usePixelHistory() {
           keepalive: true
         })
 
+// Bei Erfolg ist der Eintrag fertig. Weitere Versuche wären unnötig.
         if (response.ok) return
+// Bei zu vielen Anfragen warten wir vor dem nächsten Versuch länger.
         if (response.status === 429) {
           delay = 60000
         } else if (response.status < 500 && response.status !== 403 && response.status !== 408) {
@@ -127,10 +135,13 @@ export function usePixelHistory() {
   }
 
   // Stellt einen Verlaufseintrag in die Speicherwarteschlange.
+  // Ohne diese Funktion: Frage und Antwort würden nicht in die Speicherwarteschlange gelangen.
   function saveChatHistory(question: string, answer: string) {
     if (!historyEnabled || disposed) return
 
+// Die zufällige Kennung hilft dem Server, doppelte Einträge zu erkennen.
     const entry = { requestId: crypto.randomUUID(), question, answer }
+// Die Warteschlange speichert Fragen nacheinander, auch wenn schnell mehrere gestellt werden.
     queue = queue.then(() => sendEntry(entry)).catch(() => {
       console.warn('Chat history could not be saved')
     })

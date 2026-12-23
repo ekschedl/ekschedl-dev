@@ -22,7 +22,9 @@ function response(/** @type {number} */ status) {
  *   TURNSTILE_SECRET_KEY?: string
  * }}} context
  */
+// Ohne diese Funktion: Der betreffende Server-Endpunkt könnte POST-Anfragen nicht bearbeiten.
 export async function onRequestPost({ request, env }) {
+// Wir prüfen, ob die Anfrage von derselben Website kommt.
   const origin = request.headers.get('Origin')
   const url = new URL(request.url)
   if (origin !== url.origin) return response(403)
@@ -30,23 +32,29 @@ export async function onRequestPost({ request, env }) {
     return response(415)
   }
 
+// Der gemeinsame Leser begrenzt die Datenmenge und liest das JSON.
   const form = await readJsonBody(request, MAX_BODY_BYTES)
   if (!form || typeof form !== 'object') return response(400)
+// Das versteckte Feld bleibt bei normalen Eingaben leer. Ein gefülltes Feld kann auf einen Bot hinweisen.
   if (form.website) return response(400)
 
+// Wir entfernen überflüssige Leerzeichen von Adresse und Nachricht.
   const replyTo = typeof form.email === 'string' ? form.email.trim() : ''
   const message = typeof form.message === 'string' ? form.message.trim() : ''
   const requestId = form.requestId
+// Ungültige oder zu lange Eingaben werden vor dem Versand abgewiesen.
   if (replyTo.length > 254 || !EMAIL_PATTERN.test(replyTo) ||
       !message || message.length > 3000 ||
       typeof requestId !== 'string' || !/^[\da-f-]{36}$/i.test(requestId)) {
     return response(400)
   }
 
+// Für den Versand müssen Datenbank und Schlüssel eingerichtet sein.
   if (!env.DB || !env.RESEND_API_KEY || !env.PIXEL_CONTACT_TO || !env.TURNSTILE_SECRET_KEY) return response(503)
 
   const token = form.turnstileToken
   if (typeof token !== 'string' || !token || token.length > 2048) return response(422)
+// Der Server lässt Cloudflare den Nachweis aus dem Browser prüfen.
   const challenge = new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token })
   const clientIp = request.headers.get('CF-Connecting-IP')
   if (clientIp) challenge.set('remoteip', clientIp)
@@ -81,6 +89,7 @@ export async function onRequestPost({ request, env }) {
     return response(503)
   }
 
+// Erst nach Prüfung und Tageslimit schicken wir die Nachricht an Resend.
   try {
     const sent = await fetch('https://api.resend.com/emails', {
       method: 'POST',

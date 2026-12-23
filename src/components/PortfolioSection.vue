@@ -65,6 +65,7 @@ const projectDateFormatter = computed(() =>
 )
 
 // Formatiert das Datum eines Projekts.
+// Ohne diese Funktion: Das Projektdatum würde hier nicht für die Anzeige formatiert.
 function formatProjectDate(month: string) {
   return projectDateFormatter.value.format(new Date(month + '-01T00:00:00'))
 }
@@ -98,6 +99,7 @@ function toggleProjectArea(area: ProjectArea | '') {
 }
 
 // Wählt eine Technologie aus oder ab.
+// Ohne diese Funktion: Die Technologieauswahl würde sich hier nicht ändern.
 function toggleTechnology(option: string) {
   if (!option) {
     selectedTechnologies.value = []
@@ -112,12 +114,14 @@ function toggleTechnology(option: string) {
 }
 
 // Setzt die Projektfilter zurück.
+// Ohne diese Funktion: Aktive Filter könnten das gewünschte Projekt weiter ausblenden.
 function resetProjectFilters() {
   selectedAreas.value = []
   selectedTechnologies.value = []
 }
 
 // Prüft, ob ein Projekt mit den aktuellen Filtern sichtbar ist.
+// Ohne diese Funktion: Die Navigation könnte nicht prüfen, ob das Projekt gerade sichtbar ist.
 function isProjectVisible(id: string) {
   return visibleProjects.value.some((project) => project.id === id)
 }

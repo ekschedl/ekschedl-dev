@@ -12,12 +12,13 @@ export const pixelFacts = {
   hoursPerWeek: { min: 20, max: 35 }
 } as const
 
-// The portfolio counts both the starting and ending calendar month.
+// Das Portfolio zählt den ersten und letzten Kalendermonat mit.
 export const jawaExperienceMonths =
   (Number(pixelFacts.jawa.end.slice(0, 4)) - Number(pixelFacts.jawa.start.slice(0, 4))) * 12 +
   Number(pixelFacts.jawa.end.slice(5)) - Number(pixelFacts.jawa.start.slice(5)) + 1
 
 // Formatiert einen Monat und ein Jahr in der gewählten Sprache.
+// Ohne diese Funktion: Monatsangaben könnten nicht einheitlich je Sprache angezeigt werden.
 export function formatKnowledgeMonth(value: string, locale: 'de' | 'en' | 'ru', grammaticalCase: 'nominative' | 'genitive' = 'nominative') {
   const date = new Date(value + '-01T00:00:00Z')
   const parts = new Intl.DateTimeFormat(locale, {

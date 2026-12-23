@@ -369,6 +369,7 @@ const topics: KnowledgeTopic[] = [
 ]
 
 // Vereinheitlicht Text für die Suche nach Stichwörtern.
+// Ohne diese Funktion: Schreibvarianten könnten bei der Suche schlechter zusammenpassen.
 function normalize(value: string) {
   return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
     .replace(/ß/g, 'ss')
@@ -407,6 +408,7 @@ const searchableTopics = topics.map(topic => ({
 }))
 
 // Vergleicht die Wörter einer Frage mit den Stichwörtern.
+// Ohne diese Funktion: Die Frage könnte hier nicht mit den Stichwörtern verglichen werden.
 function matchKeywords(question: string[], keywords: ReturnType<typeof compileKeywords>) {
   return keywords.flatMap(({ words, prefix }) =>
     question.flatMap((_, start) => {
@@ -422,6 +424,7 @@ function matchKeywords(question: string[], keywords: ReturnType<typeof compileKe
 type KeywordMatch = { start: number; length: number }
 
 // Bevorzugt spezifischere Treffer gegenüber kürzeren Treffern.
+// Ohne diese Funktion: Allgemeine Treffer könnten spezifischere Antworten verdrängen.
 function preferLongerMatches(
   matches: { topic: KnowledgeTopic; names: KeywordMatch[]; tools: KeywordMatch[] }[],
   field: 'names' | 'tools'
@@ -448,6 +451,7 @@ const incompleteQuestionTopic: KnowledgeTopic = {
 }
 
 // Sucht Wissensthemen, die zur Frage passen.
+// Ohne diese Funktion: Pixel könnte passende Wissensthemen nicht über diese Suche finden.
 export function findKnowledgeTopics(question: string) {
   const normalized = normalize(question)
   if (/^(?:was|wer|wie|wo|wann|warum|what|who|how|where|when|why|что|кто|как|где|когда|почему)?$/u.test(normalized)) {
@@ -474,7 +478,7 @@ export function findKnowledgeTopics(question: string) {
   if (phrased.length) return phrased.map(match => match.topic)
 
   const overviews = overviewMatches.filter(match => match.names.length)
-  // In “Ekaterina’s education”, the name sets the context and education is the topic.
+  // Bei „Ekaterinas Ausbildung“ gibt der Name den Kontext und Ausbildung das Thema an.
   const specificOverviews = overviews.filter(match => match.topic.titleKey !== 'portfolioName')
   const relevant = specificOverviews.length ? specificOverviews : overviews
   const longest = Math.max(0, ...relevant.flatMap(match => match.names.map(name => name.length)))
@@ -544,6 +548,7 @@ function normalizeCandidateName(question: string) {
 }
 
 // Erstellt einen Suchindex für die Arbeitgeber-FAQ.
+// Ohne diese Funktion: Die FAQ-Suche hätte keinen vorbereiteten Index.
 function indexEmployerFaq(entries: readonly { id: number; question: string; answer: string }[]) {
   const entriesById = new Map(entries.map(entry => [entry.id, entry]))
   const exact = new Map<string, string | null>()
@@ -650,6 +655,7 @@ export function isSkillFollowUp(question: string) {
 }
 
 // Sucht eine vorbereitete Antwort auf eine Arbeitgeberfrage.
+// Ohne diese Funktion: Vorbereitete Arbeitgeberantworten würden über diese Suche fehlen.
 export function findEmployerFaqAnswer(question: string, language = 'de', previousTopicKey?: string): string | null {
   const index = faqIndexes.get(language)
   if (!index) return null
@@ -692,6 +698,7 @@ const englishWords = new Set([
 ])
 
 // Erkennt Deutsch, Englisch oder Russisch in der Frage.
+// Ohne diese Funktion: Die Sprache der Frage würde hier nicht erkannt.
 export function detectAssistantLanguage(question: string) {
   const words = question.toLowerCase().normalize('NFC').match(/\p{L}+/gu) ?? []
   const scores = { de: 0, en: 0, ru: 0 }

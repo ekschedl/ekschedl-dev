@@ -56,7 +56,7 @@ onMounted(() => {
     const savedLanguage = languages.find((item) => item === localStorage.getItem('portfolio-language'))
     if (savedLanguage) locale.value = savedLanguage.toLowerCase()
   } catch {
-    // Language and theme switching also work when storage is unavailable.
+    // Sprache und Design lassen sich auch ohne Browserspeicher wechseln.
   }
 })
 
@@ -68,16 +68,18 @@ watch(darkMode, (enabled) => {
 })
 
 // Wechselt zwischen hellem und dunklem Design.
+// Ohne diese Funktion: Das Design ließe sich über diesen Schalter nicht wechseln.
 function toggleTheme() {
   darkMode.value = !darkMode.value
   try {
     localStorage.setItem('portfolio-theme', darkMode.value ? 'dark' : 'light')
   } catch {
-    // Keep the selected theme for this visit.
+    // Das gewählte Design bleibt für diesen Besuch aktiv.
   }
 }
 
 // Öffnet die Galerie für das ausgewählte Projekt.
+// Ohne diese Funktion: Die gewählte Projektgalerie würde hier nicht geöffnet.
 function openProjectGallery(
   project: keyof typeof projectGalleries,
   startAt = 0
@@ -109,12 +111,13 @@ async function openProject(event: MouseEvent, id: string) {
 }
 
 // Speichert die gewählte Sprache und aktualisiert die Anzeige.
+// Ohne diese Funktion: Die Sprachwahl würde die Anzeige hier nicht aktualisieren.
 function changeLanguage(next: Language) {
   locale.value = next.toLowerCase()
   try {
     localStorage.setItem('portfolio-language', next)
   } catch {
-    // Keep the selected language for this page.
+    // Die gewählte Sprache bleibt für diese Seite aktiv.
   }
   menuOpen.value = false
 }

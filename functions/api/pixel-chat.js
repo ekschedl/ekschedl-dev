@@ -23,13 +23,14 @@ function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
-// Older clients sent project IDs instead of topic keys.
+// Ältere Clients sendeten Projektkennungen statt Themenkennungen.
 function getLegacyProjectTopics(input) {
   const projects = Array.isArray(input?.projects) ? input.projects : [input?.project]
   return projects.map(id => typeof id === 'string' ? `assistant.projectReplies.${id}` : null)
 }
 
 // Verarbeitet eine POST-Anfrage für diesen Endpunkt.
+// Ohne diese Funktion: Der betreffende Server-Endpunkt könnte POST-Anfragen nicht bearbeiten.
 export async function onRequestPost({ request, env }) {
   if (env.VITE_PIXEL_AI_PILOT !== 'true' || !env.AI) return json({ error: 'offline' }, 503)
   if (request.headers.get('Origin') !== new URL(request.url).origin) return json({ error: 'origin' }, 403)

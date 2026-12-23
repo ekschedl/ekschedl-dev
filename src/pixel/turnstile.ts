@@ -19,6 +19,7 @@ export type Turnstile = {
 let turnstileScript: Promise<void> | undefined
 
 // Liest die Turnstile-Schnittstelle aus dem Browser.
+// Ohne diese Funktion: Der Code könnte die geladene Turnstile-Schnittstelle nicht aufrufen.
 export function turnstileApi() {
   return (window as Window & {
     turnstile?: Turnstile
@@ -26,6 +27,7 @@ export function turnstileApi() {
 }
 
 // Lädt das Turnstile-Skript bei Bedarf und teilt einen laufenden Ladevorgang zwischen Aufrufen.
+// Ohne diese Funktion: Die Sicherheitsprüfung könnte im Browser nicht starten.
 export function loadTurnstile() {
   if (turnstileApi()) return Promise.resolve()
 

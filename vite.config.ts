@@ -24,6 +24,7 @@ const portfolioPages = [
 ]
 
 // Erstellt Seitenmetadaten, Sitemap und robots.txt beim Build.
+// Ohne diese Funktion: Die zusätzlichen Seitenmetadaten und die Sitemap würden beim Build fehlen.
 function portfolioSeo(): Plugin {
   return {
     name: 'portfolio-seo',

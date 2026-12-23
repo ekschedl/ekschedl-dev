@@ -11,6 +11,7 @@ function response(status, error, headers = {}) {
 }
 
 // Verarbeitet eine POST-Anfrage für diesen Endpunkt.
+// Ohne diese Funktion: Der betreffende Server-Endpunkt könnte POST-Anfragen nicht bearbeiten.
 export async function onRequestPost({ request, env }) {
   const { origin, hostname } = new URL(request.url)
   if (request.headers.get('Origin') !== origin) return response(403, 'origin')

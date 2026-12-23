@@ -54,6 +54,7 @@ const stopWords = new Set(`
 `.trim().split(/\s+/))
 
 // Extrahiert relevante Suchwörter aus einem Text.
+// Ohne diese Funktion: Die Quellensuche hätte keine vereinheitlichten Suchwörter.
 function searchTerms(text: string) {
   const words = text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
     .replace(/ß/g, 'ss').match(/[\p{L}\p{N}]+/gu) ?? []
@@ -66,7 +67,8 @@ const TITLE_MATCH_WEIGHT = 2
 const BODY_MATCH_WEIGHT = 1
 const MAX_RELATED_SOURCES = 5
 
-/** Index the published texts once per language and reuse the index for each question. */
+/** Die veröffentlichten Texte pro Sprache einmal indexieren und den Index für jede Frage wiederverwenden. */
+// Ohne diese Funktion: Passende Quellen müssten anders für jede Frage gesucht werden.
 function createPixelSourceSearch(sources: ReadonlyMap<string, string>) {
   const documents = [...sources].map(([key, text]) => ({
     key,
@@ -83,7 +85,7 @@ function createPixelSourceSearch(sources: ReadonlyMap<string, string>) {
     }
   }
 
-  // Terms shared by many sources contribute less than distinctive terms.
+  // Wörter, die in vielen Quellen vorkommen, zählen weniger als besondere Suchwörter.
   const relevanceByTerm = new Map(
     [...frequencyByTerm].map(([term, frequency]) => [
       term, Math.log1p(documents.length / frequency)
@@ -91,9 +93,11 @@ function createPixelSourceSearch(sources: ReadonlyMap<string, string>) {
   )
 
   return function findRelatedSources(question: string, selectedKeys: ReadonlySet<string>) {
+// Wir behalten nur Suchwörter, die in den gespeicherten Quellen vorkommen.
     const queryTerms = [...searchTerms(question)].filter(term => relevanceByTerm.has(term))
     if (queryTerms.length === 0) return []
 
+// Für jeden passenden Text sammeln wir eine Bewertung.
     const matches: { key: string; score: number }[] = []
     for (const { key, terms, titleTerms } of documents) {
       if (selectedKeys.has(key)) continue
@@ -102,6 +106,7 @@ function createPixelSourceSearch(sources: ReadonlyMap<string, string>) {
       for (const term of queryTerms) {
         if (!terms.has(term)) continue
         const weight = titleTerms.has(term) ? TITLE_MATCH_WEIGHT : BODY_MATCH_WEIGHT
+// Ein Treffer in der Überschrift zählt stärker als ein Treffer im Text.
         score += weight * (relevanceByTerm.get(term) ?? 0)
       }
 
@@ -115,6 +120,7 @@ function createPixelSourceSearch(sources: ReadonlyMap<string, string>) {
 }
 
 // Bereitet die Wissensquellen und Suche für eine Sprache vor.
+// Ohne diese Funktion: Der KI-Endpunkt hätte hier keinen vorbereiteten Quellenindex.
 export function createPixelKnowledge(language: KnowledgeLanguage) {
   const sources = getPixelSources(language)
   return { sources, findRelatedSources: createPixelSourceSearch(sources) }

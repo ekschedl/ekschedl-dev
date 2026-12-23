@@ -540,7 +540,7 @@ select:focus-visible {
   transform: rotate(45deg);
 }
 
-/* SHARED SECTIONS */
+/* GEMEINSAME SEITENBEREICHE */
 .section {
   padding: clamp(65px, 8vw, 120px) 1%;
   border-bottom: 1px solid var(--line);
@@ -1222,7 +1222,7 @@ select:focus-visible {
 
 }
 
-/* Give the home tiles enough room for words on the narrowest screens. */
+/* Die Startseiten-Kacheln erhalten auch auf schmalen Bildschirmen genug Platz für Wörter. */
 @media (max-width: 380px) {
   .hero-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -50,7 +50,7 @@ onMounted(() => {
     try {
         demoChoice.value = readDemoChoice(localStorage.getItem(demoConsentKey))
     } catch {
-        // The choice can still be used until the page is closed.
+        // Die Auswahl bleibt bis zum Schließen der Seite verfügbar.
     }
     window.addEventListener('storage', syncDemoChoice)
     })
@@ -63,7 +63,7 @@ function setDemoChoice(choice: DemoChoice) {
     try {
         localStorage.setItem(demoConsentKey, demoConsentScope + choice)
     } catch {
-        // Keep the choice in memory when browser storage is unavailable.
+        // Die Auswahl im Arbeitsspeicher behalten, falls der Browserspeicher nicht verfügbar ist.
     }
     demoSettings.value?.close()
     }
@@ -77,6 +77,7 @@ const hotelSlide = computed(() => activeGallery.value.slides[hotelSlideIndex.val
 const hotelSlideCaption = computed(() => t(`galleryCaptions.${hotelSlide.value.captionKey}`))
 
 // Öffnet die Galerie für das ausgewählte Projekt.
+// Ohne diese Funktion: Die gewählte Projektgalerie würde hier nicht geöffnet.
 function openProjectGallery(project: keyof typeof projectGalleries, startAt = 0) {
     galleryProject.value = project
     hotelSlideIndex.value = startAt

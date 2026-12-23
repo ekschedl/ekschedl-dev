@@ -325,7 +325,7 @@ const messages = {
 
     galleryCaptions: {
     portfolioPixel: "The portfolio website’s AI assistant",
-    // Hotel Management
+    // Hotelverwaltung
     hotelOverview: 'Console output · Room overview with categories, prices and availability',
     hotelPrices: 'Rooms by price',
     hotelBooking: 'Successful booking',
@@ -347,7 +347,7 @@ const messages = {
     fetaMobile: 'Product catalog · Mobile view',
     fetaContact: 'Contact form · Preview',
 
-    // Gift Manager
+    // Geschenkverwaltung
     giftsOverview: 'XAML-based preview · Wish list and gift details',
     giftsMenu: 'XAML-based preview · Start window with the menu open',
     giftsCalculator: 'XAML-based preview · Gift calculator with grade scale',
@@ -375,7 +375,7 @@ const messages = {
     unoWebWinner: 'Winning the match at 500 points',
     unoWebDemo: 'Render Free · Loading may take about a minute after inactivity.',
 
-    // Mokka Coffee House
+    // Kaffeehaus Mokka
     coffeeHome: 'Home page',
     coffeeMenu: 'Menu',
     coffeeGallery: 'Photo gallery'
