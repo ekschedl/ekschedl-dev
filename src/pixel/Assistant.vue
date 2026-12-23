@@ -47,7 +47,6 @@ onBeforeUnmount(() => {
   aiRequest?.abort()
 })
 
-const privacyOpen = ref(false)
 const { historyEnabled, historyContainer, saveChatHistory } = usePixelHistory()
 const {
   contactOpen, contactTrigger, contactBack,
@@ -1003,7 +1002,7 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
             v-model="assistantQuestion"
             type="text"
             maxlength="500"
-            :aria-describedby="historyEnabled || privacyOpen ? 'pixel-ai-notice' : undefined"
+            :aria-describedby="historyEnabled ? 'pixel-ai-notice' : undefined"
           />
 
           <button type="submit">
@@ -1012,15 +1011,12 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
         </form>
 
         <div class="assistant-footer-actions">
-          <button
-            type="button"
-            class="assistant-privacy-toggle"
-            :aria-expanded="privacyOpen"
-            aria-controls="pixel-ai-notice"
-            @click="privacyOpen = !privacyOpen"
-          >
-            {{ t('assistant.privacySummary') }}
-          </button>
+          <p id="pixel-ai-notice" class="assistant-status">
+            <template v-if="historyEnabled">{{ t('assistant.historyNotice') + ' ' }}</template>
+            <a href="/Datenschutz#pixel-ki" target="_blank" rel="noopener">
+              {{ t('legal.privacy') }}
+            </a>
+          </p>
           <button
             ref="contactTrigger"
             type="button"
@@ -1034,13 +1030,6 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
 
         <div v-if="historyEnabled" ref="historyContainer"></div>
 
-        <p v-show="historyEnabled || privacyOpen" id="pixel-ai-notice" class="assistant-status">
-          <span v-if="historyEnabled">{{ t('assistant.historyNotice') }} </span>
-          <span v-if="privacyOpen && aiPilotEnabled">{{ t('assistant.aiNotice') }} </span>
-          <a href="/Datenschutz#pixel-ki" target="_blank" rel="noopener">
-            {{ t('legal.privacy') }}
-          </a>
-        </p>
       </div>
 
     </div>
@@ -1654,6 +1643,7 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
 }
 
 .assistant-status {
+  align-self: center;
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.45;
@@ -1796,7 +1786,6 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
 
   .assistant-heading,
   .assistant-contact-trigger,
-  .assistant-privacy-toggle,
   .assistant-status,
   .assistant-contact-form {
     min-width: 0;
