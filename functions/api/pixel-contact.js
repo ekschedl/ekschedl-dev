@@ -1,3 +1,4 @@
+import { readJsonBody } from '../../src/server/readJsonBody.js'
 // Server-Schnittstelle für Kontaktanfragen. Prüft den Turnstile-Nachweis und versendet die Nachricht über Resend.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_BODY_BYTES = 16000
@@ -27,36 +28,7 @@ export async function onRequestPost({ request, env }) {
     return response(415)
   }
 
-  const reader = request.body?.getReader()
-  if (!reader) return response(400)
-  const decoder = new TextDecoder()
-  let size = 0
-  let body = ''
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      size += value.byteLength
-      if (size > MAX_BODY_BYTES) {
-        await reader.cancel()
-        return response(413)
-      }
-      body += decoder.decode(value, { stream: true })
-    }
-    body += decoder.decode()
-  } catch {
-    return response(400)
-  } finally {
-    reader.releaseLock()
-  }
-
-  let form
-  try {
-    form = JSON.parse(body)
-  } catch {
-    return response(400)
-  }
-
+  const form = await readJsonBody(request, MAX_BODY_BYTES)
   if (!form || typeof form !== 'object') return response(400)
   if (form.website) return response(400)
 

@@ -67,7 +67,7 @@ function portfolioSeo(): Plugin {
 export default defineConfig({
   plugins: [
     vue(),
-    vueDevTools(),
+    ...(process.env.VITE_VUE_DEVTOOLS === 'true' ? [vueDevTools()] : []),
     portfolioSeo(),
   ],
   resolve: {

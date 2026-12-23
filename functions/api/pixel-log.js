@@ -1,3 +1,4 @@
+import { readJsonBody } from '../../src/server/readJsonBody.js'
 const MAX_BODY_BYTES = 64 * 1024
 const MAX_ENTRIES_PER_MINUTE = 120
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -5,31 +6,6 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 function response(status, error, headers = {}) {
   const options = { status, headers: { 'Cache-Control': 'no-store', ...headers } }
   return error ? Response.json({ error }, options) : new Response(null, options)
-}
-
-async function readInput(request) {
-  const reader = request.body?.getReader()
-  if (!reader) return null
-  const decoder = new TextDecoder()
-  let bytes = 0
-  let body = ''
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) return JSON.parse(body + decoder.decode())
-      bytes += value.byteLength
-      if (bytes > MAX_BODY_BYTES) {
-        await reader.cancel()
-        return null
-      }
-      body += decoder.decode(value, { stream: true })
-    }
-  } catch {
-    return null
-  } finally {
-    reader.releaseLock()
-  }
 }
 
 export async function onRequestPost({ request, env }) {
@@ -41,7 +17,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB || !env.PIXEL_CHAT_TURNSTILE_SECRET_KEY) return response(503, 'unavailable')
 
   // Eingaben überprüfen
-  const input = await readInput(request)
+  const input = await readJsonBody(request, MAX_BODY_BYTES)
   const { question, answer, token, requestId } = input ?? {}
   if (
     typeof question !== 'string' || !question.trim() || question.length > 500 ||

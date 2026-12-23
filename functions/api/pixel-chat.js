@@ -1,3 +1,4 @@
+import { readJsonBody } from '../../src/server/readJsonBody.js'
 // Server-Schnittstelle für KI-Antworten. Prüft Anfragen, lädt passende Wissensquellen und ruft Cloudflare Workers AI auf.
 import { createPixelKnowledge } from '../../src/pixel/sources.ts'
 
@@ -20,31 +21,6 @@ function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
-async function readInput(request) {
-  const reader = request.body?.getReader()
-  if (!reader) return null
-  const decoder = new TextDecoder()
-  let bytes = 0
-  let body = ''
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) return JSON.parse(body + decoder.decode())
-      bytes += value.byteLength
-      if (bytes > MAX_BODY_BYTES) {
-        await reader.cancel()
-        return null
-      }
-      body += decoder.decode(value, { stream: true })
-    }
-  } catch {
-    return null
-  } finally {
-    reader.releaseLock()
-  }
-}
-
 // Older clients sent project IDs instead of topic keys.
 function getLegacyProjectTopics(input) {
   const projects = Array.isArray(input?.projects) ? input.projects : [input?.project]
@@ -58,7 +34,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'content_type' }, 415)
   }
 
-  const input = await readInput(request)
+  const input = await readJsonBody(request, MAX_BODY_BYTES)
   const question = typeof input?.question === 'string' ? input.question.trim() : ''
   const knowledge = knowledgeByLanguage.get(input?.language)
   const topics = input?.topics ?? getLegacyProjectTopics(input)
