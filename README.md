@@ -48,3 +48,7 @@ npm run build
 - **Wissen für KI-Antworten:** `src/pixel/sources.ts` liest die veröffentlichten Texte, FAQ und Projektdaten. Bestehende Inhalte am Ursprung pflegen. `src/pixel/facts.ts` enthält gemeinsame Zeitangaben, Arbeitsstunden und Technologien.
 - **Dialog und Aussehen:** `src/pixel/Assistant.vue` enthält die Oberfläche und steuert die Unterhaltung. `src/pixel/usePixelContact.ts` verwaltet den Formularzustand, Turnstile und den Versand.
 - **Server:** `functions/api/pixel-chat.js` ruft bei aktivem KI-Modus Workers AI auf. `functions/api/pixel-contact.js` prüft das Kontaktformular und verschickt die Nachricht.
+
+### Tägliche Löschung der Pixel-Historie
+
+Den separaten Worker `workers/pixel-history-retention.js` über das Binding `DB` mit der vorhandenen D1-Datenbank `pixel-history` verbinden. Als Cron Trigger `0 2 * * *` setzen. Der Worker läuft dann einmal täglich um 02:00 Uhr UTC und löscht Einträge, die mindestens 30 Tage alt sind. Bei pünktlichen Läufen kann die Löschung dadurch bis zu knapp 24 Stunden nach Ablauf der Frist erfolgen.

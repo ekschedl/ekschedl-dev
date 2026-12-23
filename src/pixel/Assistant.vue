@@ -4,15 +4,16 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 // Erkennt das Thema einer Frage und sucht passende Antworten im FAQ-Katalog.
 import {
-  detectAssistantLanguage,
-  findKnowledgeTopics,
-  findEmployerFaqAnswer,
-  getEmployerFaqQuestions,
-  isSkillFollowUp,
-  javascriptTopicKey,
-  type FollowUpKind
+  detectAssistantLanguage, //Erkennt die Sprache der Frage
+  findKnowledgeTopics, //Sucht passende Wissensthemen
+  findEmployerFaqAnswer, //	Sucht vorbereitete FAQ-Antworten
+  getEmployerFaqQuestions, //	Holt bestimmte Fragen aus dem FAQ-Katalog
+  isSkillFollowUp, //Erkennt bestimmte Anschlussfragen zu Fähigkeiten
+  javascriptTopicKey, //Kennung des JavaScript-Themas
+  type FollowUpKind //TypeScript-Typ für Anschlussfragen
 } from './questionMatching'
 import { usePixelContact } from './usePixelContact'
+import { usePixelHistory } from './usePixelHistory'
 import { cvPath, unoWebDemoUrl } from '../data/portfolioData'
 
 // i18n liefert die gewählte Website-Sprache und die übersetzten Texte.
@@ -47,6 +48,7 @@ onBeforeUnmount(() => {
 })
 
 const privacyOpen = ref(false)
+const { historyEnabled, historyContainer, saveChatHistory } = usePixelHistory()
 const {
   contactOpen, contactTrigger, contactBack,
   contactEmail, contactMessage, contactWebsite, contactState,
@@ -273,6 +275,31 @@ function scrollToCurrentQuestion(sequence: number) {
   })
 }
 
+function saveCurrentReply(question: string) {
+  let answer = ''
+
+  if (aiReply.value) {
+    answer = aiReply.value
+
+  } else if (employerFaqReply.value) {
+    answer = employerFaqReply.value
+
+  } else if (answers.value.length > 0) {
+    answer = answers.value
+      .map(item => item.text)
+      .join('\n\n')
+
+  } else {
+    answer = replyText(
+      projectReference.test(question)
+        ? 'assistant.whichProject'
+        : 'assistant.fallbackAnswer'
+    )
+  }
+
+  void saveChatHistory(question, answer)
+}
+
 // Sendet Frage, Themenkennungen und Sprache an /api/pixel-chat.
 // Der Server holt dazu die hinterlegten Fakten und ruft Cloudflare Workers AI auf.
 async function requestPilotAnswer(
@@ -323,6 +350,7 @@ async function requestPilotAnswer(
       aiRequest = undefined
       aiPending.value = false
       scrollToCurrentQuestion(sequence)
+      saveCurrentReply(question)
     }
   }
 }
@@ -368,6 +396,8 @@ async function reopenDesktopExamples() {
 }
 
 function resetReply() {
+  // Bei einer neuen Frage die vorbereitete Antwort der laufenden Anfrage sichern.
+  if (aiPending.value) saveCurrentReply(submittedQuestion.value)
   const sequence = ++questionSequence
   aiRequest?.abort()
   aiRequest = undefined
@@ -414,6 +444,8 @@ function sendAssistantQuestion(
         /^assistant\.(projectReplies|educationReplies|experienceReplies)\./.test(key))
       .slice(0, 5)
     void requestPilotAnswer(question, topics, sequence)
+  } else {
+    saveCurrentReply(question)
   }
 }
 
@@ -971,11 +1003,7 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
             v-model="assistantQuestion"
             type="text"
             maxlength="500"
-            :aria-describedby="
-              aiPilotEnabled
-                ? 'pixel-ai-notice'
-                : undefined
-            "
+            :aria-describedby="historyEnabled || privacyOpen ? 'pixel-ai-notice' : undefined"
           />
 
           <button type="submit">
@@ -1004,8 +1032,11 @@ function prepareLocalReply(question: string, portfolioExample: boolean) {
           </button>
         </div>
 
-        <p v-show="privacyOpen" id="pixel-ai-notice" class="assistant-status">
-          {{ t('assistant.aiNotice') }}
+        <div v-if="historyEnabled" ref="historyContainer"></div>
+
+        <p v-show="historyEnabled || privacyOpen" id="pixel-ai-notice" class="assistant-status">
+          <span v-if="historyEnabled">{{ t('assistant.historyNotice') }} </span>
+          <span v-if="privacyOpen && aiPilotEnabled">{{ t('assistant.aiNotice') }} </span>
           <a href="/Datenschutz#pixel-ki" target="_blank" rel="noopener">
             {{ t('legal.privacy') }}
           </a>

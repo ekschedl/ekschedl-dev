@@ -7,6 +7,7 @@ defineProps<{ page: 'imprint' | 'privacy' }>()
 
 const { t } = useI18n()
 const aiPilotEnabled = import.meta.env.VITE_PIXEL_AI_PILOT === 'true'
+const historyConfigured = Boolean(import.meta.env.VITE_PIXEL_CHAT_TURNSTILE_SITE_KEY?.trim())
 const contactFormConfigured = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim())
 </script>
 
@@ -46,11 +47,21 @@ const contactFormConfigured = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY?.t
         </p>
         <p>{{ t('legal.shopData') }}</p>
       </section>
-      <section v-if="aiPilotEnabled" id="pixel-ki">
-        <h2>Pixel · Workers AI</h2>
-        <p>{{ t('assistant.aiPrivacy') }}
-          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>
+      <section id="pixel-ki">
+        <h2>{{ t('assistant.privacyTitle') }}</h2>
+
+        <p v-if="aiPilotEnabled">
+          {{ t('assistant.aiPrivacy') }}
         </p>
+
+        <p v-if="historyConfigured">
+          {{ t('assistant.historyPrivacy') }}
+          <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a>
+        </p>
+
+        <a href="https://www.cloudflare.com/privacypolicy/">
+          Cloudflare
+        </a>
       </section>
       <section id="kontakt">
         <h2>{{ t('legal.contactTitle') }}</h2>

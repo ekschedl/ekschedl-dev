@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { turnstileApi, loadTurnstile } from './turnstile'
 
 export function usePixelContact() {
   // Eigenständiges Kontaktformular. Die Nachricht geht über die Server-Schnittstelle an Resend.
@@ -18,46 +19,9 @@ export function usePixelContact() {
   const turnstileContainer = ref<HTMLDivElement | null>(null)
   const turnstileToken = ref('')
   const turnstileFailed = ref(false)
-  let turnstileScript: Promise<void> | undefined
+
   let turnstileWidget: string | undefined
   let disposed = false
-
-  type Turnstile = {
-    render: (container: HTMLElement, options: {
-      sitekey: string
-      action: string
-      size: 'flexible' | 'compact'
-      callback: (token: string) => void
-      'expired-callback': () => void
-      'error-callback': () => void
-    }) => string | undefined
-    reset: (widgetId: string) => void
-    remove: (widgetId: string) => void
-  }
-
-  function turnstileApi() {
-    return (window as Window & { turnstile?: Turnstile }).turnstile
-  }
-
-  // Lädt das Turnstile-Skript bei Bedarf und teilt einen laufenden Ladevorgang zwischen Aufrufen.
-  function loadTurnstile() {
-    if (turnstileApi()) return Promise.resolve()
-
-    turnstileScript ??= new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script')
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-      script.async = true
-      script.onload = () => resolve()
-      script.onerror = () => {
-        script.remove()
-        turnstileScript = undefined
-        reject(new Error('Turnstile could not be loaded'))
-      }
-      document.head.append(script)
-    })
-
-    return turnstileScript
-  }
 
   async function showContact() {
     contactOpen.value = true
@@ -125,6 +89,7 @@ export function usePixelContact() {
 
     if (turnstileWidget !== undefined) {
       turnstileApi()?.remove(turnstileWidget)
+      turnstileWidget = undefined
     }
   })
 

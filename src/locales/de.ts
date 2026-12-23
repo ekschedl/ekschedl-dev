@@ -63,9 +63,12 @@ export default {
     assistant: {
     loadingAnswer: 'Pixel ruft eine Antwort ab …',
         aiPrivacy: "In der Testversion verarbeitet Cloudflare Workers AI (Cloudflare, Inc., USA) Ihre Frage zum Portfolio, um eine Antwort zu erzeugen. Bitte geben Sie keine persönlichen Daten ein.",
+        privacyTitle: 'KI-Assistent Pixel',
+        historyPrivacy: 'Zur Verbesserung der Antwortqualität speichere ich Fragen, Antworten und den Speicherzeitpunkt in Cloudflare D1. Die Einträge werden nach 30 Tagen zur automatischen Löschung fällig. Die Datenbank ist nur für berechtigte Personen zugänglich. Sie enthält keine IP-Adressen oder Benutzerkonten. Zur Missbrauchsabwehr verarbeitet Cloudflare Turnstile technische Daten wie die IP-Adresse und Browser-Signale. Die Nutzung ist freiwillig. Bitte geben Sie keine personenbezogenen oder vertraulichen Informationen ein.',
+        historyNotice: 'Fragen und Antworten werden zur Qualitätsverbesserung für 30 Tage gespeichert. Bitte geben Sie keine personenbezogenen oder vertraulichen Informationen ein.',
         open: 'Lieber persönlich Kontakt aufnehmen?',
         privacySummary: 'KI & Datenschutz',
-        aiNotice: "Fragen können an Cloudflare Workers AI gesendet werden. Bitte keine persönlichen Daten eingeben.",
+        aiNotice: 'Bei aktivem KI-Modus verarbeitet Cloudflare Workers AI Ihre Frage zur Antworterstellung.',
         cvTitle: 'Lebenslauf',
         cvAnswer: 'Hier finden Sie Ekaterinas Lebenslauf als PDF.',
         projectDetailsLink: 'Projekt im Portfolio ansehen',
